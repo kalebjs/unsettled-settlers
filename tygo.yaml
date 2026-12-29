@@ -1,0 +1,26 @@
+packages:
+  - path: "github.com/kalebsmith/unsettled-settlers/internal/board"
+    output_path: "web/src/protocol/board.gen.ts"
+    enum_style: "union"
+  - path: "github.com/kalebsmith/unsettled-settlers/internal/game"
+    output_path: "web/src/protocol/game.gen.ts"
+    enum_style: "union"
+    frontmatter: |
+      import type { Board } from "./board.gen";
+    type_mappings:
+      board.Board: "Board"
+  - path: "github.com/kalebsmith/unsettled-settlers/internal/room"
+    output_path: "web/src/protocol/room.gen.ts"
+    exclude_files:
+      - "hub.go"
+      - "ws.go"
+      - "rematch_test.go"
+      - "errors.go"
+    frontmatter: |
+      import type { Command, Event, PlayerColor, State, View } from "./game.gen";
+    type_mappings:
+      game.Command: "Command"
+      game.Event: "Event"
+      game.PlayerColor: "PlayerColor"
+      game.State: "State"
+      game.View: "View"

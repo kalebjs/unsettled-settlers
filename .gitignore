@@ -1,0 +1,21 @@
+# Go
+/bin/
+*.test
+*.out
+coverage*
+
+# Web
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+web/playwright-report/
+web/test-results/
+web/blob-report/
+web/.vite/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.local
+.DS_Store
+playwright/.cache/

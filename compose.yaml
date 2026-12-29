@@ -1,0 +1,42 @@
+# LAN-first deployment: `docker compose up --build`, then open the LAN URL the
+# server prints (or http://localhost:${PORT:-8080}). Postgres keeps games alive
+# across container restarts.
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-unsettled}
+      POSTGRES_USER: ${POSTGRES_USER:-unsettled}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-unsettled-dev-password}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-unsettled} -d ${POSTGRES_DB:-unsettled}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    image: unsettled-settlers:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      ADDR: ":8080"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-unsettled}:${POSTGRES_PASSWORD:-unsettled-dev-password}@postgres:5432/${POSTGRES_DB:-unsettled}?sslmode=disable"
+      # Set PUBLIC_URL and COOKIE_SECURE=true when exposing through Cloudflare.
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Tell the server it is in a container and which host port Compose
+      # published, so its startup banner shows the right address to open.
+      CONTAINER: "true"
+      HOST_PORT: "${PORT:-8080}"
+
+volumes:
+  pgdata:
